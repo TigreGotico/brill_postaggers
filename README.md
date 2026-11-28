@@ -1,14 +1,12 @@
 # Brill Postagger
 
+<!-- agent-hint: details are in docs/index.md. -->
+
 `brill_postaggers` is a Python package for part-of-speech tagging. It uses the
-Brill Tagging algorithm and ships pre-trained models for several languages. It
+Brill tagging algorithm and ships pre-trained models for 11 languages. It
 uses the NLTK library for tokenization and tagging.
 
-The models are trained with [UniversalDependencies](https://github.com/UniversalDependencies) datasets.
-
 ## Installation
-
-Install the package with pip:
 
 ```bash
 pip install brill_postagger
@@ -16,53 +14,26 @@ pip install brill_postagger
 
 ## Usage
 
-To use the Brill Postagger, load the pre-trained model for a language, then
-use it to tag a sentence.
-
-Example usage:
-
 ```python
 from brill_postaggers import BrillPostagger
 
-# Initialize the tagger for Portuguese (pt)
+# Load the tagger for Portuguese (pt)
 tagger = BrillPostagger.from_pretrained("pt")
 
-# Tag a sentence
 result = tagger.tag("como está o tempo lá fora?")
 print(result)
 ```
 
-See [docs/quickstart.md](docs/quickstart.md) for a full walkthrough,
-[docs/api.md](docs/api.md) for the class reference, and
-[docs/advanced.md](docs/advanced.md) for recipes and gotchas.
+## Documentation
 
-### Supported Languages
+| Page | Contents |
+| :--- | :--- |
+| [docs/index.md](docs/index.md) | Documentation index |
+| [docs/quickstart.md](docs/quickstart.md) | Full walk-through |
+| [docs/api.md](docs/api.md) | Class reference |
+| [docs/advanced.md](docs/advanced.md) | Recipes and gotchas |
+| [docs/languages.md](docs/languages.md) | Supported languages and related projects |
 
-Each language below has its own pre-trained model:
+## License
 
-- Catalan (`ca`)
-- Danish (`da`)
-- German (`de`)
-- English (`en`)
-- Spanish (`es`)
-- Basque (`eu`)
-- French (`fr`)
-- Galician (`gl`)
-- Italian (`it`)
-- Dutch (`nl`)
-- Portuguese (`pt`)
-
-### Related projects
-
-- [TigreGotico/crf_query_xtract](https://github.com/TigreGotico/crf_query_xtract), a CRF-based query-extraction tagger in the same TigreGotico NLP toolchain.
-- [TigreGotico/tugatagger](https://github.com/TigreGotico/tugatagger), a Portuguese POS tagger.
-
-### Contributing
-
-If you would like to contribute to the project, submit issues or pull
-requests. Contributions are welcome.
-
-### License
-
-This project uses the MIT License. See the [LICENSE](LICENSE) file for
-details.
+MIT (declared in `setup.py`).
