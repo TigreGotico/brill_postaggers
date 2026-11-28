@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.3a5](https://github.com/TigreGotico/brill_postaggers/tree/0.1.3a5) (2026-11-28)
+
+[Full Changelog](https://github.com/TigreGotico/brill_postaggers/compare/0.1.3a4...0.1.3a5)
+
+**Merged pull requests:**
+
+- ci: add the informational docs standard check [\#15](https://github.com/TigreGotico/brill_postaggers/pull/15) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.3a4](https://github.com/TigreGotico/brill_postaggers/tree/0.1.3a4) (2026-09-26)
 
 [Full Changelog](https://github.com/TigreGotico/brill_postaggers/compare/0.1.3a3...0.1.3a4)
