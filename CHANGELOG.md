@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4a1](https://github.com/TigreGotico/brill_postaggers/tree/0.1.4a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/brill_postaggers/compare/0.1.3a6...0.1.4a1)
+
+**Merged pull requests:**
+
+- fix\(ci\): write step outputs to GITHUB\_OUTPUT, set-output is deprecated [\#14](https://github.com/TigreGotico/brill_postaggers/pull/14) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.3a6](https://github.com/TigreGotico/brill_postaggers/tree/0.1.3a6) (2026-11-28)
 
 [Full Changelog](https://github.com/TigreGotico/brill_postaggers/compare/0.1.3a5...0.1.3a6)
