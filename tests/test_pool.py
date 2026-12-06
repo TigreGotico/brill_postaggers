@@ -16,25 +16,26 @@ SENTS = [
     (["ela", "canta", "bem"], ["PRON", "VERB", "ADV"]),
     (["os", "gatos", "dormem"], ["DET", "NOUN", "VERB"]),
 ] * 6
-BAD = (["x", "y"], ["NOUN", None])
+BAD = (["x", "y", "z", "w", "v"], ["NOUN", "NOUN", None, "DET", "NOUN"])
+EMPTY = (["q", "r"], [None, None])
 
 
 def fake_data():
-    return SimpleNamespace(sources=["a", "b"], train={"a": SENTS[:15] + [BAD], "b": SENTS[15:]},
+    return SimpleNamespace(sources=["a", "b", "c"], train={"a": SENTS[:15] + [BAD], "b": SENTS[15:], "c": [EMPTY]},
                            dev={"a": SENTS[:5], "b": SENTS[5:10]}, test={"a": SENTS[:5], "b": []},
                            rows={"a": {"train_sentences": 16}}, skipped={"c": "no data"})
 
 
 def fake_mod():
-    licenses = {"a": "CC BY 4.0", "b": "Tycho non-commercial"}
+    licenses = {"a": "CC BY 4.0", "b": "Tycho non-commercial", "c": "CC BY-NC-ND 4.0"}
     return SimpleNamespace(UD_RELEASE="r-test", DATASETS={k: SimpleNamespace(license=v) for k, v in licenses.items()},
-                           in_domain=lambda name, sources: name in sources, restricted=lambda names: ["b"])
+                           in_domain=lambda name, sources: name in sources, restricted=lambda names: sorted(n for n in names if n in ("b", "c")))
 
 
-def test_to_tagged_drops_sentences_without_upos():
-    kept, dropped = pool.to_tagged(fake_data().train["a"])
-    assert dropped == 1 and len(kept) == 15
-    assert kept[0] == [("o", "DET"), ("gato", "NOUN"), ("dorme", "VERB")]
+def test_to_tagged_splits_at_tokens_without_upos():
+    runs, loss = pool.to_tagged([BAD, (["a", "b", "c"], ["DET", None, "NOUN"]), EMPTY])
+    assert runs == [[("x", "NOUN"), ("y", "NOUN")], [("w", "DET"), ("v", "NOUN")]]
+    assert loss == {"sentences_in": 3, "tokens_in": 10, "tagged_tokens_in": 6, "sentences_kept": 2, "tokens_kept": 4}
 
 
 def test_same_seed_gives_same_rules_and_dev_scores():
@@ -42,7 +43,7 @@ def test_same_seed_gives_same_rules_and_dev_scores():
     second = pool.train(fake_data(), seed=3, max_rules=10, min_score=1)
     assert [str(r) for r in first[0].rules()] == [str(r) for r in second[0].rules()]
     assert first[2]["dev_macro_by_rule_count"] == second[2]["dev_macro_by_rule_count"]
-    assert first[2]["dropped_no_upos_sentences"] == {"a": 1, "b": 0}
+    assert first[2]["train_loss"]["a"]["sentences_kept"] == 17 and first[2]["train_loss"]["c"]["tokens_kept"] == 0
 
 
 def test_metadata_fields():
@@ -57,8 +58,20 @@ def test_metadata_fields():
     assert meta["metrics"]["upos_dev"].keys() == {"a", "b"}
     assert meta["metrics"]["upos_test"].keys() == {"a"}
     assert meta["data_terms"] == {"a": "CC BY 4.0", "b": "Tycho non-commercial"}
-    assert "b" in meta["non_commercial_note"]
+    assert meta["non_commercial_note"].split(": ")[1].split(".")[0] == "b"
     json.dumps(meta)
+
+
+@pytest.mark.parametrize("chain", ["single", "split"])
+def test_chain_layouts_train(chain):
+    _, _, report = pool.train(fake_data(), seed=3, max_rules=5, min_score=1, chain=chain)
+    assert report["chain"] == chain and list(report["dev_macro_by_chain"]) == [chain]
+
+
+def test_auto_chain_picks_the_higher_dev_score():
+    _, _, report = pool.train(fake_data(), seed=3, max_rules=5, min_score=1)
+    scores = report["dev_macro_by_chain"]
+    assert scores.keys() == {"single", "split"} and scores[report["chain"]] == max(scores.values())
 
 
 def test_score_ignores_tokens_without_gold():
