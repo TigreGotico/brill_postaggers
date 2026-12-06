@@ -59,18 +59,18 @@ two-letter code when in doubt.
 ### `BrillPostagger(model: str)`
 
 Constructor. `model` is the absolute path to a pickled NLTK tagger. Loading
-any instance calls `nltk.download('punkt_tab')` so the tokenizer is
-available. You rarely call this directly (prefer `from_pretrained`), but it
+an instance makes no network call. You rarely call this directly (prefer `from_pretrained`), but it
 lets you load a model you trained yourself:
 
 ```python
 tagger = BrillPostagger("/path/to/my_lang-brill.pkl")
 ```
 
-### `BrillPostagger.tag(sentence: str) -> list[tuple[str, str]]`
+### `BrillPostagger.tag(sentence: str | list[str]) -> list[tuple[str, str]]`
 
-Instance method. Word-tokenizes `sentence` with `nltk.word_tokenize`, then
-runs the Brill tagger over the tokens. Returns a list of `(token, tag)`
+Instance method. Word-tokenizes a string with `nltk.word_tokenize` (needs the
+`punkt_tab` data; raises `LookupError` naming the download command when it is
+missing). A list of tokens skips tokenizing and needs no download. Then it runs the Brill tagger over the tokens. Returns a list of `(token, tag)`
 tuples in order, with punctuation kept as its own token:
 
 ```python

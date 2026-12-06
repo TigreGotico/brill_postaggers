@@ -20,7 +20,7 @@ print(safe_tagger("ja"))                  # None
 
 ## Load each language once
 
-Constructing a tagger unpickles a model and calls `nltk.download('punkt_tab')`.
+Constructing a tagger unpickles a model.
 Build one tagger per language and keep it. A small cache avoids repeat work
 when you tag text in several languages:
 
@@ -97,8 +97,9 @@ print(counts.most_common(3))
 
 - The PyPI dist name is `brill_postagger` (singular). The import name is
   `brill_postaggers` (plural).
-- The first construction needs network access for `nltk.download('punkt_tab')`.
-  After it caches to `~/nltk_data`, offline use works.
+- Constructing a tagger needs no network. Tagging a string needs the NLTK
+  `punkt_tab` data (`python -m nltk.downloader punkt_tab`) and raises
+  `LookupError` when it is missing. Tagging a list of tokens needs no download.
 - `from_pretrained` only splits on `-`, so `"pt_PT"` (underscore) is not
   normalized and raises `KeyError`. Pass the bare code or a `-` separated locale.
 - Tags follow the UD scheme, not the Penn Treebank scheme. Expect `NOUN`,
