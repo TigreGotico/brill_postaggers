@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0a1](https://github.com/TigreGotico/brill_postaggers/tree/0.2.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/brill_postaggers/compare/0.1.4a1...0.2.0a1)
+
+**Merged pull requests:**
+
+- feat: train the Portuguese Brill tagger on the pooled corpora [\#20](https://github.com/TigreGotico/brill_postaggers/pull/20) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.4a1](https://github.com/TigreGotico/brill_postaggers/tree/0.1.4a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/brill_postaggers/compare/0.1.3a6...0.1.4a1)
