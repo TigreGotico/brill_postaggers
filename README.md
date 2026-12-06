@@ -52,6 +52,10 @@ Each language below has its own pre-trained model:
 - Dutch (`nl`)
 - Portuguese (`pt`)
 
+### Training
+
+The Portuguese model can be trained on the pooled corpora and the splits of tugatagger with `train/pool.py`. See [docs/training.md](docs/training.md).
+
 ### Related projects
 
 - [TigreGotico/crf_query_xtract](https://github.com/TigreGotico/crf_query_xtract), a CRF-based query-extraction tagger in the same TigreGotico NLP toolchain.
