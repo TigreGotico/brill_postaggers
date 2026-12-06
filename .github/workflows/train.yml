@@ -1,0 +1,83 @@
+name: Train Portuguese model (no release)
+
+# A push to a train-run/brill-<seed> branch trains the clean variant with that seed, and a -full
+# suffix trains the full variant. Any other train-run/ name fails.
+# Trains the model and uploads it as a workflow artifact. It publishes nothing and pushes nothing.
+on:
+  push:
+    branches: ["train-run/**"]
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: clean leaves out the CC BY-NC-ND corpora (cordial-sin, cintil); full trains on every source
+        type: choice
+        options: [clean, full]
+        default: clean
+      exclude:
+        description: Datasets to leave out of training, separated by spaces (default none)
+        default: ""
+      max_rules:
+        description: Rule budget of the Brill trainer
+        default: "300"
+      seed:
+        description: Random seed
+        default: "13"
+
+env:
+  # Commit of TigreGotico/tugatagger whose train/data.py gives the pooled data and splits.
+  # Change it together with a re-run of the training, because a new ref can change the splits.
+  TUGATAGGER_REF: a3554165e54bc43631e89eba2493ff5c438f82a7
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - run: |
+          uv venv
+          uv pip install -e . pytest
+          .venv/bin/python -m pytest -q tests
+
+  train:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: TigreGotico/tugatagger
+          ref: ${{ env.TUGATAGGER_REF }}
+          path: tugatagger-src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - name: Install
+        run: |
+          uv venv
+          uv pip install -e .
+      - name: Choose the seed and the variant
+        env:
+          INPUT_SEED: ${{ inputs.seed }}
+          INPUT_VARIANT: ${{ inputs.variant }}
+        run: .github/scripts/train_args.sh "$GITHUB_REF_NAME" "$INPUT_SEED" "$INPUT_VARIANT" >> "$GITHUB_ENV"
+      - name: Train
+        env:
+          TUGATAGGER_DIR: tugatagger-src
+          EXCLUDE: ${{ inputs.exclude }}
+          MAX_RULES: ${{ inputs.max_rules || '300' }}
+        run: |
+          .venv/bin/python train/pool.py --variant "$VARIANT" --seed "$SEED" --max-rules "$MAX_RULES" \
+            --tugatagger-ref "$TUGATAGGER_REF" ${EXCLUDE:+--exclude $EXCLUDE} --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brill-${{ env.SEED }}-${{ env.VARIANT }}
+          path: out
