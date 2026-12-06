@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.1a1](https://github.com/TigreGotico/brill_postaggers/tree/0.2.1a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/brill_postaggers/compare/0.2.0a1...0.2.1a1)
+
+**Closed issues:**
+
+- Constructor downloads punkt\_tab on every call; offline it fails silently and tag\(\) raises LookupError [\#22](https://github.com/TigreGotico/brill_postaggers/issues/22)
+
+**Merged pull requests:**
+
+- fix: do not download punkt\_tab at construction [\#26](https://github.com/TigreGotico/brill_postaggers/pull/26) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.2.0a1](https://github.com/TigreGotico/brill_postaggers/tree/0.2.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/brill_postaggers/compare/0.1.4a1...0.2.0a1)
