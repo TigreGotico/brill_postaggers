@@ -44,9 +44,10 @@ for word, tag in tagger.tag("the quick brown fox jumps over the lazy dog"):
     print(f"{word:<8} {tag}")
 ```
 
-The first time you construct any tagger, NLTK fetches its `punkt_tab`
-tokenizer tables (`nltk.download('punkt_tab')`). This needs network access
-once. After that, it is cached under `~/nltk_data`.
+Tagging a string needs the NLTK `punkt_tab` tokenizer tables. Install them
+once with `python -m nltk.downloader punkt_tab`. They are cached under
+`~/nltk_data`. A missing table raises `LookupError`. Tagging a list of tokens
+needs no download.
 
 ## 4. Pick a language
 
