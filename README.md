@@ -1,72 +1,57 @@
-# Brill Postagger
+# brill_postaggers
 
-`brill_postaggers` is a Python package for part-of-speech tagging. It uses the
-Brill Tagging algorithm and ships pre-trained models for several languages. It
-uses the NLTK library for tokenization and tagging.
+<!-- agent-hint
+covers: what brill_postaggers does, how to install it and how to run it
+source: brill_postaggers/__init__.py, setup.py
+generated: no
+verify: python -c "from brill_postaggers import BrillPostagger as B; assert B.from_pretrained('pt').tag('como está o tempo lá fora?')[:3] == [('como', 'SCONJ'), ('está', 'AUX'), ('o', 'DET')]"
+see: docs/index.md
+-->
 
-The models are trained with [UniversalDependencies](https://github.com/UniversalDependencies) datasets.
+`brill_postaggers` tags the parts of speech in a sentence with pre-trained [Brill taggers](https://www.nltk.org/api/nltk.tag.brill.html) from NLTK, for 11 languages. The tags are [Universal Dependencies](https://universaldependencies.org/u/pos/) UPOS tags. The models are inside the package, and the one dependency is `nltk`.
 
-## Installation
+## Install
 
-Install the package with pip:
+The PyPI name is singular and the import name is plural:
 
 ```bash
-pip install brill_postagger
+uv pip install --prerelease=allow brill_postagger
+python -m nltk.downloader punkt_tab
 ```
 
-## Usage
+The second command gets the NLTK tokenizer tables, which tagging a string needs.
 
-To use the Brill Postagger, load the pre-trained model for a language, then
-use it to tag a sentence.
-
-Example usage:
+## Quickstart
 
 ```python
 from brill_postaggers import BrillPostagger
 
-# Initialize the tagger for Portuguese (pt)
 tagger = BrillPostagger.from_pretrained("pt")
-
-# Tag a sentence
-result = tagger.tag("como está o tempo lá fora?")
-print(result)
+print(tagger.tag("como está o tempo lá fora?"))
 ```
 
-See [docs/quickstart.md](docs/quickstart.md) for a full walkthrough,
-[docs/api.md](docs/api.md) for the class reference, and
-[docs/advanced.md](docs/advanced.md) for recipes and gotchas.
+```text
+[('como', 'SCONJ'), ('está', 'AUX'), ('o', 'DET'), ('tempo', 'NOUN'), ('lá', 'ADV'), ('fora', 'ADV'), ('?', 'PUNCT')]
+```
 
-### Supported Languages
+## Documentation
 
-Each language below has its own pre-trained model:
+| Page | What you get there |
+| :--- | :--- |
+| [Index](docs/index.md) | The reading order of all pages |
+| [Quickstart](docs/quickstart.md) | Install, load a model, tag a sentence |
+| [API](docs/api.md) | The `BrillPostagger` class |
+| [Recipes](docs/advanced.md) | Common tasks and errors |
+| [Languages](docs/languages.md) | The languages, their models and treebank licences |
+| [Training](docs/training.md) | Train a model |
 
-- Catalan (`ca`)
-- Danish (`da`)
-- German (`de`)
-- English (`en`)
-- Spanish (`es`)
-- Basque (`eu`)
-- French (`fr`)
-- Galician (`gl`)
-- Italian (`it`)
-- Dutch (`nl`)
-- Portuguese (`pt`)
+The `examples/` directory has runnable scripts.
 
-### Training
+## Related projects
 
-The Portuguese model can be trained on the pooled corpora and the splits of tugatagger with `train/pool.py`. See [docs/training.md](docs/training.md).
+- [tugatagger](https://github.com/TigreGotico/tugatagger), a Portuguese part-of-speech tagger.
+- [crf_query_xtract](https://github.com/TigreGotico/crf_query_xtract), a CRF query-extraction tagger.
 
-### Related projects
+## Licence
 
-- [TigreGotico/crf_query_xtract](https://github.com/TigreGotico/crf_query_xtract), a CRF-based query-extraction tagger in the same TigreGotico NLP toolchain.
-- [TigreGotico/tugatagger](https://github.com/TigreGotico/tugatagger), a Portuguese POS tagger.
-
-### Contributing
-
-If you would like to contribute to the project, submit issues or pull
-requests. Contributions are welcome.
-
-### License
-
-This project uses the MIT License. See the [LICENSE](LICENSE) file for
-details.
+`setup.py` declares MIT. The repository has no `LICENSE` file. The treebanks that trained the models have their own licences, and some do not permit commercial use. See [Languages](docs/languages.md#treebanks-and-licences).
