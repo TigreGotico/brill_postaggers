@@ -4,7 +4,7 @@
 covers: how to do common tasks with the tagger
 source: brill_postaggers/__init__.py, examples/
 generated: no
-verify: python -c "from brill_postaggers import BrillPostagger as B; t=B.from_pretrained('pt').tag('o gato preto dorme no sofá'); assert [w for w,g in t if g=='NOUN'] == ['gato','sofá']"
+verify: python -c "import re,sys,subprocess as s,textwrap as w; t=open(sys.argv[1]).read(); b=lambda k: ''.join(w.dedent(x) for x in re.findall(r'^ *\x60{3}'+k+r'\n(.*?)^ *\x60{3}',t,re.S|re.M)); f=lambda p: p.stdout+'FAILED'*bool(p.returncode); r=lambda *c: f(s.run(c,capture_output=True,text=True)); sys.exit(r(sys.executable,'-c',b('python'))!=b('text') or any(r('bash','-c',c).split()!=re.sub('(?m)^# ','',o).split() for c,o in re.findall(r'(?m)^(\w.*)\n((?:# .*\n)+)',b('bash'))))" docs/advanced.md
 see: languages.md
 -->
 

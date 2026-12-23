@@ -4,7 +4,7 @@
 covers: how to install, load a model and tag a sentence
 source: brill_postaggers/__init__.py
 generated: no
-verify: python -c "from brill_postaggers import BrillPostagger as B; assert sorted(B.MODELS) == ['ca','da','de','en','es','eu','fr','gl','it','nl','pt'] and B.from_pretrained('PT-BR').tag(['bom','dia']) == [('bom','ADJ'),('dia','NOUN')]"
+verify: python -c "import re,sys,subprocess as s,textwrap as w; t=open(sys.argv[1]).read(); b=lambda k: ''.join(w.dedent(x) for x in re.findall(r'^ *\x60{3}'+k+r'\n(.*?)^ *\x60{3}',t,re.S|re.M)); f=lambda p: p.stdout+'FAILED'*bool(p.returncode); r=lambda *c: f(s.run(c,capture_output=True,text=True)); sys.exit(r(sys.executable,'-c',b('python'))!=b('text') or any(r('bash','-c',c).split()!=re.sub('(?m)^# ','',o).split() for c,o in re.findall(r'(?m)^(\w.*)\n((?:# .*\n)+)',b('bash'))))" docs/quickstart.md
 see: api.md
 -->
 

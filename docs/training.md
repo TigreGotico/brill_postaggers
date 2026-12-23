@@ -4,7 +4,7 @@
 covers: how the shipped models are trained and how to train the pooled Portuguese model
 source: train/train.py, train/pool.py, .github/workflows/train.yml
 generated: no
-verify: grep -q 'MAX_RULES = 300' train/pool.py && grep -q 'TUGATAGGER_REF' .github/workflows/train.yml
+verify: python -c "import re; t=open('docs/training.md').read(); P=open('train/pool.py').read(); T=open('train/train.py').read(); g=lambda p,s: re.search(p,s)[1]; assert g(r'[r]ules\x60 rules \(default (\d+)\)',t)==g(r'MAX_RULES = (\d+)',P) and g(r'[s]core\x60 \(default (\d+)\)',t)==g(r'MIN_SCORE = (\d+)',P) and int(g(r'[t]akes (\d+) % for training',t))==round(100*float(g(r'len\(corpus\) \* ([\d.]+)',T))) and int(g(r'[t]rains the (\d+) shipped',t))==T.count('Universal(),')+T.count('Universal()\n')"
 see: index.md
 -->
 
@@ -21,7 +21,7 @@ This page shows how the shipped models are trained, and how to train a Portugues
 ### Data
 
 - The sources, the splits and the leak guard are those of `train/data.py` in tugatagger. UD treebanks come from the release that this file pins. Each dataset has a train, a dev and a test part.
-- A token without a single UPOS (a corpus tag that maps to no or to several UPOS values) splits its sentence. Each run of contiguous tagged tokens with at least 2 tokens is one training sentence. The metadata lists the sentences and tokens before and after this step for each dataset. A dataset with no kept token is not a training source: the metadata leaves it out of `treebanks`, `data_terms` and the non-commercial note.
+- A token without a single UPOS (a corpus tag that maps to no or to several UPOS values) splits its sentence. Each run of contiguous tagged tokens with at least 2 tokens is one training sentence. A corpus with many split points therefore has more kept sentences than input sentences. The metadata lists the sentences and tokens before and after this step for each dataset. A dataset with no kept token is not a training source: the metadata leaves it out of `treebanks`, `data_terms` and the non-commercial note.
 - Scores use the benchmark tokenization (UD syntactic words, such as "de" and "o"), while `BrillPostagger.tag` uses `nltk.word_tokenize`, which keeps "do" as one token.
 - The Brill trainer takes no sample weights, so the pool is not balanced by dataset, and `--balance` is an error. The pooled runs are shuffled with the seed.
 - The `clean` variant (default) leaves out the corpora with CC BY-NC-ND terms (`cordial-sin`, `cintil`). The `full` variant trains on every source.

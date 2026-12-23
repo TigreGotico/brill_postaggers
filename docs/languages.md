@@ -4,7 +4,7 @@
 covers: the supported languages, their model files and the licences of their treebanks
 source: brill_postaggers/__init__.py, train/train.py
 generated: no
-verify: python -c "from brill_postaggers import BrillPostagger as B; assert B.MODELS['pt'] == 'pt_bosque-ud-brill' and B.MODELS['nl'] == 'nl_alpino-ud-brill' and len(B.MODELS) == 11"
+verify: python -c "import re; from brill_postaggers import BrillPostagger as B; R=re.findall(r'(?m)^\| (\x60.*?) \| \x60(\S+)\x60 \|',open('docs/languages.md').read()); assert {re.findall(r'\x60(\w\w)\x60',c)[-1]:m for c,m in R}==B.MODELS and len(R)==len(B.MODELS)"
 see: training.md
 -->
 
