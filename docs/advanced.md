@@ -1,9 +1,30 @@
-# Advanced: recipes and gotchas
+# Recipes
 
-## Guard an unknown language
+<!-- agent-hint
+covers: how to do common tasks with the tagger
+source: brill_postaggers/__init__.py, examples/
+generated: no
+verify: python -c "import re,sys,subprocess as s,textwrap as w; t=open(sys.argv[1]).read(); b=lambda k: ''.join(w.dedent(x) for x in re.findall(r'^ *\x60{3}'+k+r'\n(.*?)^ *\x60{3}',t,re.S|re.M)); f=lambda p: p.stdout+'FAILED'*bool(p.returncode); r=lambda *c: f(s.run(c,capture_output=True,text=True)); sys.exit(r(sys.executable,'-c',b('python'))!=b('text') or any(r('bash','-c',c).split()!=re.sub('(?m)^# ','',o).split() for c,o in re.findall(r'(?m)^(\w.*)\n((?:# .*\n)+)',b('bash'))))" docs/advanced.md
+see: languages.md
+-->
 
-`from_pretrained` raises `KeyError` for a code it does not ship. Check against
-`MODELS` before loading, or catch the error:
+This page shows common tasks.
+
+## Keep the nouns
+
+```python
+from brill_postaggers import BrillPostagger
+
+tagger = BrillPostagger.from_pretrained("pt")
+tagged = tagger.tag("o gato preto dorme no sofá")
+print([w for w, tag in tagged if tag == "NOUN"])
+```
+
+```text
+['gato', 'sofá']
+```
+
+## Refuse an unknown language
 
 ```python
 from brill_postaggers import BrillPostagger
@@ -14,15 +35,18 @@ def safe_tagger(lang: str):
         return None
     return BrillPostagger.from_pretrained(code)
 
-print(safe_tagger("pt-PT") is not None)   # True
-print(safe_tagger("ja"))                  # None
+print(safe_tagger("pt-PT") is not None)
+print(safe_tagger("ja"))
+```
+
+```text
+True
+None
 ```
 
 ## Load each language once
 
-Constructing a tagger unpickles a model.
-Build one tagger per language and keep it. A small cache avoids repeat work
-when you tag text in several languages:
+Each construction loads a model from disk. Keep one tagger for each language:
 
 ```python
 from functools import lru_cache
@@ -31,57 +55,24 @@ from brill_postaggers import BrillPostagger
 @lru_cache(maxsize=None)
 def tagger_for(lang: str) -> BrillPostagger:
     return BrillPostagger.from_pretrained(lang)
-
-tagger_for("pt").tag("bom dia")
-tagger_for("pt").tag("boa noite")   # same instance, no reload
 ```
 
-## Tag many sentences
+## Use your own words
 
-`tag()` works one sentence at a time. Wrap it to process a batch:
+Pass a list to `tag`, and it does not split the words:
 
 ```python
 from brill_postaggers import BrillPostagger
 
 tagger = BrillPostagger.from_pretrained("en")
-sentences = ["I like cats.", "Dogs run fast."]
-tagged = [tagger.tag(s) for s in sentences]
-for s in tagged:
-    print(s)
+print(tagger.tag(["state", "-", "of", "-", "the", "-", "art"]))
 ```
 
-## Pull out only the words of a given class
-
-The return value is plain tuples, so filtering is ordinary Python. Extract
-the nouns, or the surface forms of any UD class:
-
-```python
-from brill_postaggers import BrillPostagger
-
-tagger = BrillPostagger.from_pretrained("pt")
-tagged = tagger.tag("o gato preto dorme no sofá")
-nouns = [w for w, tag in tagged if tag == "NOUN"]
-print(nouns)   # ['gato', 'sofá']
+```text
+[('state', 'NOUN'), ('-', 'PUNCT'), ('of', 'ADP'), ('-', 'PUNCT'), ('the', 'DET'), ('-', 'PUNCT'), ('art', 'NOUN')]
 ```
 
-## Skip tokenization when you already have tokens
-
-`tag()` runs `nltk.word_tokenize` for you. If your pipeline already produced
-tokens, call the wrapped NLTK model directly through the `.tagger` attribute
-and keep your own tokenization:
-
-```python
-from brill_postaggers import BrillPostagger
-
-tagger = BrillPostagger.from_pretrained("en")
-tokens = ["state", "-", "of", "-", "the", "-", "art"]
-print(tagger.tagger.tag(tokens))
-```
-
-## Build a frequency profile
-
-Counting tags is a one-liner with `collections.Counter`. This gives a cheap
-syntactic fingerprint of a text:
+## Count the tags
 
 ```python
 from collections import Counter
@@ -89,32 +80,12 @@ from brill_postaggers import BrillPostagger
 
 tagger = BrillPostagger.from_pretrained("es")
 text = "el rápido zorro marrón salta sobre el perro perezoso"
-counts = Counter(tag for _, tag in tagger.tag(text))
-print(counts.most_common(3))
+print(Counter(tag for _, tag in tagger.tag(text)).most_common(3))
 ```
 
-## Gotchas
-
-- The PyPI dist name is `brill_postagger` (singular). The import name is
-  `brill_postaggers` (plural).
-- Constructing a tagger needs no network. Tagging a string needs the NLTK
-  `punkt_tab` data (`python -m nltk.downloader punkt_tab`) and raises
-  `LookupError` when it is missing. Tagging a list of tokens needs no download.
-- `from_pretrained` only splits on `-`, so `"pt_PT"` (underscore) is not
-  normalized and raises `KeyError`. Pass the bare code or a `-` separated locale.
-- Tags follow the UD scheme, not the Penn Treebank scheme. Expect `NOUN`,
-  not `NN`, and `PUNCT` for punctuation.
-- Accuracy reflects the source UD treebank for each language. Out-of-domain
-  or heavily code-switched text degrades gracefully but is not the training
-  target.
-
-## Where in the toolchain
-
-`brill_postaggers` is a leaf POS-tagging component of the TigreGotico NLP
-toolchain: a dependency-light tagger you can drop into a larger pipeline when
-you need UD part-of-speech tags without pulling in a heavy model stack. It
-holds no entry points and is not an OVOS/OPM plugin. Import it as a plain
-library.
+```text
+[('ADJ', 3), ('NOUN', 3), ('DET', 2)]
+```
 
 ---
-[← API reference](api.md) · [Home](../README.md)
+[← API](api.md) · [Home](index.md) · [Languages →](languages.md)
