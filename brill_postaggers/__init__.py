@@ -1,5 +1,6 @@
 import os.path
 import pickle
+from typing import List, Union
 
 import nltk
 
@@ -21,7 +22,6 @@ class BrillPostagger:
     def __init__(self, model: str):
         with open(model, "rb") as f:
             self.tagger = pickle.load(f)
-        nltk.download('punkt_tab')
 
     @staticmethod
     def from_pretrained(lang: str):
@@ -29,9 +29,18 @@ class BrillPostagger:
         model = BrillPostagger.MODELS[lang]
         return BrillPostagger(f"{os.path.dirname(__file__)}/{model}.pkl")
 
-    def tag(self, sentence: str):
-        tokens = nltk.word_tokenize(sentence)
-        return self.tagger.tag(tokens)
+    def tag(self, sentence: Union[str, List[str]]):
+        """Tag a string or a list of tokens. Only a string needs the punkt_tab data."""
+        if isinstance(sentence, str):
+            try:
+                nltk.data.find("tokenizers/punkt_tab")
+            except LookupError as e:
+                raise LookupError(
+                    "NLTK resource 'punkt_tab' is missing. Install it with: "
+                    "python -m nltk.downloader punkt_tab, or pass a list of tokens."
+                ) from e
+            sentence = nltk.word_tokenize(sentence)
+        return self.tagger.tag(sentence)
 
 if __name__ == "__main__":
     tagger = BrillPostagger.from_pretrained("pt")
